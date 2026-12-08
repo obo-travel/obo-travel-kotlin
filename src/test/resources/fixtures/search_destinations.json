@@ -1,0 +1,48 @@
+{
+  "query": "Lisbon",
+  "translated_query": null,
+  "incomplete": false,
+  "candidates": [
+    {
+      "destination_id": "d_example_lisbon",
+      "name": "Lisbon",
+      "type": "city",
+      "city": "Lisbon",
+      "region": "Lisbon District",
+      "country": "Portugal",
+      "country_code": "PT",
+      "aliases": [
+        "Lisboa"
+      ],
+      "latitude": 38.72,
+      "longitude": -9.14,
+      "distance_km": null,
+      "confidence": 0.98,
+      "hotel_count": 100,
+      "search_url": "https://onebookingonline.com/search?destination=Lisbon",
+      "hotel_id": null,
+      "stars": null
+    },
+    {
+      "destination_id": "d_example_hotel_001",
+      "name": "Harbour View Hotel",
+      "type": "hotel",
+      "city": "Lisbon",
+      "region": "Lisbon District",
+      "country": "Portugal",
+      "country_code": "PT",
+      "aliases": [],
+      "latitude": 38.7,
+      "longitude": -9.13,
+      "distance_km": null,
+      "confidence": 0.6,
+      "hotel_count": 1,
+      "search_url": "https://onebookingonline.com/hotel/lisbon/harbour-view-hotel-h1001-1.html",
+      "hotel_id": "h_example_001",
+      "stars": 4
+    }
+  ],
+  "ambiguous": false,
+  "count": 2,
+  "note": "Use destination_id or hotel_id in the next call."
+}

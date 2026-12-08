@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # Each job runs in the official Gradle image, so every supported JDK is
+    # tested whatever the runner image ships. The tests start a mock server
+    # on 127.0.0.1 and never reach the real one.
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["gradle:8.14-jdk17", "gradle:8.14-jdk21"]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and test
+        run: gradle --no-daemon build

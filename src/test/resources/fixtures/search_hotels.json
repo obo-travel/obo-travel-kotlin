@@ -1,0 +1,114 @@
+{
+  "results": [
+    {
+      "hotel_id": "h_example_001",
+      "name": "Harbour View Hotel",
+      "stars": 4,
+      "city": "Lisbon",
+      "country": "Portugal",
+      "country_code": "PT",
+      "distance_km": 1.2,
+      "guest_rating": {
+        "score": 8.5,
+        "count": 100
+      },
+      "price": {
+        "total": {
+          "amount": 300,
+          "currency": "USD"
+        },
+        "nightly": {
+          "amount": 100,
+          "currency": "USD"
+        },
+        "total_usd": 300,
+        "nightly_usd": 100,
+        "taxes_included": true,
+        "fees_included": true,
+        "extra_charges": [],
+        "inclusions_note": "Taxes and fees included."
+      },
+      "board": "Room only",
+      "free_cancellation_until": "2027-05-09",
+      "refundable_available": true,
+      "breakfast_available": false,
+      "booking_url": "https://onebookingonline.com/hotel/lisbon/harbour-view-hotel-h1001-1.html?check_in=2027-05-12&check_out=2027-05-15&adults=2&rooms=1",
+      "hotel_url": "https://onebookingonline.com/hotel/lisbon/harbour-view-hotel-h1001-1.html",
+      "photo_url": "https://example.com/photos/harbour-view.jpg",
+      "freshness": {
+        "quoted_at": "2027-05-01T10:00:00Z",
+        "age_seconds": 0,
+        "source": "live"
+      },
+      "recommendation": {
+        "score": 82,
+        "mode": "value",
+        "reasons": [
+          "Lowest price with free cancellation."
+        ]
+      },
+      "total_price": 300,
+      "per_night": 100,
+      "currency": "USD",
+      "total_price_usd": 300,
+      "per_night_usd": 100
+    },
+    {
+      "hotel_id": "h_example_002",
+      "name": "Example Garden Suites",
+      "stars": 3,
+      "city": "Lisbon",
+      "country": "Portugal",
+      "country_code": "PT",
+      "distance_km": null,
+      "guest_rating": null,
+      "price": {
+        "total": {
+          "amount": 240,
+          "currency": "USD"
+        },
+        "nightly": {
+          "amount": 80,
+          "currency": "USD"
+        },
+        "total_usd": 240,
+        "nightly_usd": 80,
+        "taxes_included": true,
+        "fees_included": true,
+        "extra_charges": [],
+        "inclusions_note": "Taxes and fees included."
+      },
+      "board": "Breakfast",
+      "free_cancellation_until": null,
+      "refundable_available": false,
+      "breakfast_available": true,
+      "booking_url": "https://onebookingonline.com/hotel/lisbon/example-garden-suites-h1002-1.html?check_in=2027-05-12&check_out=2027-05-15&adults=2&rooms=1",
+      "hotel_url": "https://onebookingonline.com/hotel/lisbon/example-garden-suites-h1002-1.html",
+      "photo_url": null,
+      "freshness": {
+        "quoted_at": null,
+        "age_seconds": null,
+        "source": "cache"
+      },
+      "recommendation": null,
+      "total_price": 240,
+      "per_night": 80,
+      "currency": "USD",
+      "total_price_usd": 240,
+      "per_night_usd": 80
+    }
+  ],
+  "total": 2,
+  "offset": 0,
+  "next_offset": null,
+  "partial": false,
+  "freshness": {
+    "quoted_at": "2027-05-01T10:00:00Z",
+    "age_seconds": 0,
+    "source": "live"
+  },
+  "currency": "USD",
+  "nights": 3,
+  "all_results_url": "https://onebookingonline.com/search?destination=Lisbon&check_in=2027-05-12&check_out=2027-05-15&adults=2&rooms=1",
+  "unrecognized_arguments": []
+}

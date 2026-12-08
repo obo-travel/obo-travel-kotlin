@@ -1,0 +1,26 @@
+{
+  "hotel": {
+    "hotel_id": "h_example_001",
+    "name": "Harbour View Hotel"
+  },
+  "start_date": "2027-05-01",
+  "end_date": "2027-05-05",
+  "currency": "USD",
+  "nights": {
+    "2027-05-01": 100,
+    "2027-05-02": 110,
+    "2027-05-03": 90,
+    "2027-05-04": null
+  },
+  "nights_with_prices": 3,
+  "cheapest_night": {
+    "date": "2027-05-03",
+    "amount": 90
+  },
+  "freshness": {
+    "quoted_at": "2027-05-01T10:00:00Z",
+    "age_seconds": 0,
+    "source": "live"
+  },
+  "partial": false
+}

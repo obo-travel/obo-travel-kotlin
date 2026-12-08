@@ -1,0 +1,54 @@
+{
+  "brand": {
+    "name": "Example Collection",
+    "slug": "example-collection",
+    "family": "Example Collection",
+    "hotels_on_obo": 2,
+    "countries": 1,
+    "has_worldwide_page": false,
+    "worldwide_page_url": null,
+    "index_url": "https://onebookingonline.com/hotels/brand/example-collection"
+  },
+  "threshold": "Brands with at least 2 hotels.",
+  "from_price": {
+    "amount": 80,
+    "currency": "USD"
+  },
+  "regions": [
+    {
+      "region": "europe",
+      "label": "Europe",
+      "hotels": 2,
+      "countries": 1,
+      "from_price": {
+        "amount": 80,
+        "currency": "USD"
+      }
+    }
+  ],
+  "countries": [
+    {
+      "code": "PT",
+      "name": "Portugal",
+      "region": "europe",
+      "hotels": 2,
+      "from_price": {
+        "amount": 80,
+        "currency": "USD"
+      },
+      "cities": [],
+      "url": "https://onebookingonline.com/hotels/brand/example-collection"
+    }
+  ],
+  "hotels": [
+    {
+      "url": "https://onebookingonline.com/hotel/lisbon/example-garden-suites-h1002-1.html",
+      "price": {
+        "amount": 80,
+        "currency": "USD"
+      }
+    }
+  ],
+  "url": "https://onebookingonline.com/hotels/brand/example-collection",
+  "currency": "USD"
+}

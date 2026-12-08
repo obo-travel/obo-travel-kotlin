@@ -1,0 +1,43 @@
+{
+  "budget": {
+    "amount": 1000,
+    "currency": "USD"
+  },
+  "offers": [
+    {
+      "hotel_id": "h_example_002",
+      "name": "Example Garden Suites",
+      "city": "Lisbon",
+      "country": "Portugal",
+      "check_in": "2027-05-12",
+      "check_out": "2027-05-15",
+      "total_price": 240,
+      "per_night": 80,
+      "price": {
+        "total": {
+          "amount": 240,
+          "currency": "USD"
+        },
+        "nightly": {
+          "amount": 80,
+          "currency": "USD"
+        },
+        "total_usd": 240,
+        "nightly_usd": 80,
+        "taxes_included": true,
+        "fees_included": true,
+        "extra_charges": [],
+        "inclusions_note": "Taxes and fees included."
+      },
+      "leftover": 760,
+      "currency": "USD",
+      "over_budget": false,
+      "why": "Fits the budget with room to spare.",
+      "photo_url": null,
+      "booking_url": "https://onebookingonline.com/hotel/lisbon/example-garden-suites-h1002-1.html?check_in=2027-05-12&check_out=2027-05-15&adults=2&rooms=1"
+    }
+  ],
+  "planner_url": "https://onebookingonline.com/travel-budget-planner?budget=1000&n=3",
+  "min_price_found": 240,
+  "relaxed": false
+}

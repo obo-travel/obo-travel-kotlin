@@ -1,0 +1,45 @@
+{
+  "mode": "hotel",
+  "results": [
+    {
+      "check_in": "2027-05-12",
+      "check_out": "2027-05-15",
+      "nights": 3,
+      "price": {
+        "total": {
+          "amount": 300,
+          "currency": "USD"
+        },
+        "nightly": {
+          "amount": 100,
+          "currency": "USD"
+        },
+        "total_usd": 300,
+        "nightly_usd": 100,
+        "taxes_included": true,
+        "fees_included": true,
+        "extra_charges": [],
+        "inclusions_note": "Taxes and fees included."
+      },
+      "savings_vs_median": 30,
+      "hotel": {
+        "hotel_id": "h_example_001",
+        "name": "Harbour View Hotel"
+      },
+      "search_url": "https://onebookingonline.com/search?destination=Lisbon&check_in=2027-05-12&check_out=2027-05-15&adults=2&rooms=1",
+      "booking_url": "https://onebookingonline.com/hotel/lisbon/harbour-view-hotel-h1001-1.html?check_in=2027-05-12&check_out=2027-05-15&adults=2&rooms=1",
+      "freshness": {
+        "quoted_at": "2027-05-01T10:00:00Z",
+        "age_seconds": 0,
+        "source": "live"
+      }
+    }
+  ],
+  "median_total": 330,
+  "freshness": {
+    "quoted_at": "2027-05-01T10:00:00Z",
+    "age_seconds": 0,
+    "source": "live"
+  },
+  "partial": false
+}

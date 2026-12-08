@@ -1,0 +1,17 @@
+{
+  "theme": "city_break",
+  "ideas": [
+    {
+      "city": "Lisbon",
+      "why": "Walkable old town and river views.",
+      "hotels_on_obo": 100,
+      "search_url": "https://onebookingonline.com/search?destination=Lisbon",
+      "destination_id": "d_example_lisbon"
+    }
+  ],
+  "available_themes": [
+    "city_break",
+    "beach",
+    "family"
+  ]
+}

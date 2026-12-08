@@ -1,0 +1,1120 @@
+{
+  "tools": [
+    {
+      "name": "search_destinations",
+      "description": "Resolves free text in any language or script (\"Dubai\", \"Дубай\", \"迪拜\", \"Changi Airport\", \"DXB\", \"Eiffel Tower\", a hotel name) into ranked destination candidates with a destination_id for search_hotels, confidence 0-1, coordinates and hotel counts; airports resolve to their city (type airport, city in city), landmarks to coordinates plus the nearest covered city. Without query, lists the covered cities (optionally for one ISO country) with hotel counts. Use it when a place is unclear, ambiguous, or search_hotels returned DESTINATION_NOT_FOUND; otherwise call search_hotels directly with the city name. No live call; landmark resolution uses an AI step and counts against the live-search limit. Example: {\"query\": \"near Changi Airport\"} -> candidates[0].type = \"airport\", city \"Singapore\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Place as the user wrote it: city, airport (name or IATA code), landmark, hotel name, in any language. 2-80 characters."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional ISO 3166-1 alpha-2 country code, e.g. AE. With query: prefer candidates in this country; without query: list that country's covered cities."
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Optional WGS84 latitude of a place the user named (a city, landmark or area they asked about); candidates near it rank higher. Never the user's own device position."
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Optional WGS84 longitude of that named place."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "default": 8,
+            "description": "Maximum candidates to return."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search_hotels",
+      "description": "Live availability search for a destination and dates: returns bookable hotels, each with the cheapest offer as a TOTAL for the whole stay plus the nightly figure, star rating, guest rating when reviews exist, meal plan, cancellation summary, photos, a 0-100 recommendation score with reasons, hotel_id for the other tools and a direct booking_url. Use it for any \"find me a hotel in X on these dates\" request. destination is free text in any language (city, airport, landmark, hotel name) or pass a destination_id from search_destinations; latitude/longitude with max_distance_km (default 5 km) restrict to a point, and may be passed ALONE (no destination): the nearest covered city within 60 km is searched around the point. Filters: star_ratings or min_stars, max_total_price and min_total_price (TOTAL stay in the request currency), max_price_per_night_usd, guest_rating_min (0-10), meal_plan, refundable_only, amenities, hotel_name, neighborhood, brand (a hotel chain). With meal_plan or refundable_only the quoted offer (price, cheapest_offer_summary) is the cheapest rate that matches the filter, and the budget filters apply to that price. sort: recommended (default), price_low_to_high, price_high_to_low, rating, distance, luxury, value (price and stars still work). Pages of up to 30 (default 15): use offset = next_offset for more. Envelope reports partial, freshness, applied_filters, recommendations (best_overall, best_value, best_luxury, cheapest_acceptable, best_location) and ambiguous_destination. Dates YYYY-MM-DD, at most 30 nights, up to 8 rooms with 1-8 adults and 0-4 children each. Prices are TOTALS for the whole stay in the requested currency (ISO 4217) with the nightly figure beside them. Takes 5 to 15 seconds live, under a second from cache. Example: {\"destination\":\"Paris\",\"check_in\":\"2026-12-10\",\"check_out\":\"2026-12-12\",\"adults\":2,\"currency\":\"EUR\",\"sort\":\"recommended\"}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "type": "string",
+            "description": "City, airport, landmark or hotel name in any language, e.g. \"Dubai\", \"Дубай\", \"Heathrow\", \"near the Eiffel Tower\"."
+          },
+          "destination_id": {
+            "type": "string",
+            "description": "destination_id from search_destinations (preferred when the user picked a candidate)."
+          },
+          "check_in": {
+            "type": "string",
+            "description": "Check-in date, YYYY-MM-DD. Tomorrow or later, within 400 days."
+          },
+          "check_out": {
+            "type": "string",
+            "description": "Check-out date, YYYY-MM-DD. After check_in; at most 30 nights."
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 2,
+            "description": "Adults PER ROOM (1-8). Ignored when rooms is a list."
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "default": 0,
+            "description": "Children PER ROOM (0-4); give their ages in children_ages."
+          },
+          "children_ages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 17
+            },
+            "description": "Ages of the children in years (0-17), one per child."
+          },
+          "rooms": {
+            "type": [
+              "integer",
+              "array"
+            ],
+            "minimum": 1,
+            "maximum": 8,
+            "default": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "adults": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8,
+                  "description": "Adults in this room"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 17
+                  },
+                  "description": "Ages (years) of the children in this room"
+                }
+              },
+              "required": [
+                "adults"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Room count (1-8; every room gets the adults/children above) or a per-room list [{adults, children: [ages]}]. Example: [{\"adults\":2,\"children\":[6]},{\"adults\":1}]."
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "WGS84 latitude of a point to search around (with longitude). Without destination, the nearest covered city within 60 km is used."
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "WGS84 longitude of that point."
+          },
+          "max_distance_km": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 50,
+            "description": "Radius in km around the point (default 5; 10 for airports)."
+          },
+          "min_stars": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Minimum star rating (0 = any)."
+          },
+          "star_ratings": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "description": "Only these star ratings, e.g. [4,5]. Overrides min_stars."
+          },
+          "max_total_price": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Maximum TOTAL price for the whole stay, in the request currency."
+          },
+          "min_total_price": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Minimum TOTAL price for the whole stay, in the request currency."
+          },
+          "guest_rating_min": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Minimum guest review score on a 10-point scale; hotels without reviews are excluded."
+          },
+          "meal_plan": {
+            "type": "string",
+            "enum": [
+              "room_only",
+              "breakfast",
+              "half_board",
+              "full_board",
+              "all_inclusive"
+            ],
+            "description": "Only hotels with an offer on this meal plan; the quoted offer becomes the cheapest such rate (breakfast also accepts any plan that includes breakfast)."
+          },
+          "refundable_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only hotels with a free-cancellation offer; the quoted offer becomes the cheapest refundable rate."
+          },
+          "hotel_name": {
+            "type": "string",
+            "description": "Hotel-name filter (any language): accents, \"&\" and \"and\", word order and generic words (hotel, resort, spa) do not matter. When no live result matches, the catalogue is consulted and named_hotel in the answer says whether the hotel is known, its availability state for the dates and its hotel page link."
+          },
+          "brand": {
+            "type": "string",
+            "description": "Hotel chain filter: the chain slug or name as /hotels/brands lists it (e.g. \"four-seasons\", \"Hilton Garden Inn\"); only hotels of that chain are returned, the recommendations and the counts follow. An unknown or ambiguous chain is an INVALID_INPUT error with the candidates. For a chain across countries without dates use list_brand_hotels."
+          },
+          "neighborhood": {
+            "type": "string",
+            "description": "Text that must appear in the hotel address or location, e.g. \"Marina\", \"Montmartre\"."
+          },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "pool",
+                "spa",
+                "gym",
+                "parking",
+                "pets",
+                "beach",
+                "airport_shuttle",
+                "wifi",
+                "restaurant",
+                "bar",
+                "family",
+                "wheelchair",
+                "ev_charging",
+                "business",
+                "air_conditioning",
+                "kitchen"
+              ]
+            },
+            "description": "Only hotels whose facility list confirms every listed amenity."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency for every amount returned, e.g. USD, EUR, GBP, AED (default USD). Use the currency the user thinks in; an unknown code is an UNSUPPORTED_CURRENCY error."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional ISO country code to disambiguate the destination, e.g. \"US\" for Paris, Texas."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "recommended",
+              "price_low_to_high",
+              "price_high_to_low",
+              "rating",
+              "distance",
+              "luxury",
+              "value",
+              "price",
+              "stars"
+            ],
+            "default": "recommended",
+            "description": "Result order."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "default": 15,
+            "description": "Results per page."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "default": 0,
+            "description": "Skip this many results (use next_offset from the previous page)."
+          }
+        },
+        "required": [
+          "check_in",
+          "check_out"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_hotel_details",
+      "description": "Catalogue facts for one hotel (hotel_id from search results): description, address, neighbourhood when the catalogue states one, star rating, guest rating, facilities, room types when known, proxied photo URLs, coordinates, airport distance when a known airport serves the city, and the hotel page link. No live call, instant. Use it to describe a hotel; prices come from get_hotel_offers. Check-in/check-out times and policy text are returned only when stored (null otherwise, never invented). Example: {\"hotel_id\": \"<hotel_id from search_hotels>\"}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hotel_id": {
+            "type": "string",
+            "description": "hotel_id returned by search_hotels, find_deals, get_hotel_details, compare_hotels or plan_trips (an opaque token; identical to hotel_token). Pass it back verbatim."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_hotel_offers",
+      "description": "Live room-level offers for one hotel (hotel_id from search_hotels) and dates. Each RoomOffer has room names, bed configuration when stated, meal_plan and raw board text, the price as a TOTAL for the whole stay plus nightly (taxes included; charges payable at the property listed separately in price.extra_charges), a cancellation summary (kind free|non_refundable|partial|unknown, deadline), refundable flag, payment timing (pay_now or reserve_now_pay_later with charge_at), availability (available|on_request|limited with rooms_left), freshness, an offer_id valid for 30 minutes, booking_url and deep_link_expires_at. Filters: refundable_only, meal_plan (alias board_basis). Use it after search_hotels to choose a room; then ALWAYS confirm the chosen offer with get_offer_policies before calling it bookable. Use the hotel_id, offer ids and booking_url exactly as returned. Dates YYYY-MM-DD, at most 30 nights. Prices are TOTALS for the whole stay in the requested currency (ISO 4217) with the nightly figure beside them. Takes 2 to 10 seconds. Example: {\"hotel_id\":\"...\",\"check_in\":\"2026-12-10\",\"check_out\":\"2026-12-12\",\"adults\":2,\"currency\":\"EUR\",\"refundable_only\":true}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hotel_id": {
+            "type": "string",
+            "description": "hotel_id returned by search_hotels, find_deals, get_hotel_details, compare_hotels or plan_trips (an opaque token; identical to hotel_token). Pass it back verbatim."
+          },
+          "check_in": {
+            "type": "string",
+            "description": "Check-in date, YYYY-MM-DD. Tomorrow or later, within 400 days."
+          },
+          "check_out": {
+            "type": "string",
+            "description": "Check-out date, YYYY-MM-DD. After check_in; at most 30 nights."
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 2,
+            "description": "Adults PER ROOM (1-8). Ignored when rooms is a list."
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "default": 0,
+            "description": "Children PER ROOM (0-4); give their ages in children_ages."
+          },
+          "children_ages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 17
+            },
+            "description": "Ages of the children in years (0-17), one per child."
+          },
+          "rooms": {
+            "type": [
+              "integer",
+              "array"
+            ],
+            "minimum": 1,
+            "maximum": 8,
+            "default": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "adults": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8,
+                  "description": "Adults in this room"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 17
+                  },
+                  "description": "Ages (years) of the children in this room"
+                }
+              },
+              "required": [
+                "adults"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Room count (1-8; every room gets the adults/children above) or a per-room list [{adults, children: [ages]}]. Example: [{\"adults\":2,\"children\":[6]},{\"adults\":1}]."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency for every amount returned, e.g. USD, EUR, GBP, AED (default USD). Use the currency the user thinks in; an unknown code is an UNSUPPORTED_CURRENCY error."
+          },
+          "refundable_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only offers with free cancellation."
+          },
+          "meal_plan": {
+            "type": "string",
+            "enum": [
+              "room_only",
+              "breakfast",
+              "half_board",
+              "full_board",
+              "all_inclusive"
+            ],
+            "description": "Only offers with this meal plan."
+          }
+        },
+        "required": [
+          "check_in",
+          "check_out"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_offer_policies",
+      "description": "The \"confirm before booking\" step. Live confirmation of one offer_id from get_hotel_offers: the confirmed TOTAL price for the stay (price_changed_since_search says if it moved), free-cancellation flag and deadline, the penalty schedule as amounts the guest would pay, restrictions, and the normalised cancellation object. Call it before telling the user a rate is bookable, and quote the confirmed price. offer ids are valid for 30 minutes after get_hotel_offers (OFFER_EXPIRED otherwise). Currency ISO 4217. Takes 1 to 5 seconds. Example: {\"offer_id\":\"<offer_id>\",\"currency\":\"EUR\"}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "offer_id": {
+            "type": "string",
+            "description": "offer_id from get_hotel_offers (24 hex characters)."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency for every amount returned, e.g. USD, EUR, GBP, AED (default USD). Use the currency the user thinks in; an unknown code is an UNSUPPORTED_CURRENCY error."
+          }
+        },
+        "required": [
+          "offer_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_price_calendar",
+      "description": "Approximate cheapest per-night price for one hotel (hotel_id) for each night between start_date and end_date (YYYY-MM-DD; at most 31 nights per call; end_date defaults to start_date + 31 days), in the requested currency (ISO 4217), with the cheapest night. Per-night figures, not stay totals: confirm a total with get_hotel_offers. Built from live range searches cached for 3 hours: a cold call can take 20 to 30 seconds. Use it for \"when is this hotel cheapest\"; use search_flexible_dates for the cheapest N-night windows. Example: {\"hotel_id\":\"...\",\"start_date\":\"2026-12-01\",\"adults\":2,\"currency\":\"GBP\"}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hotel_id": {
+            "type": "string",
+            "description": "hotel_id returned by search_hotels, find_deals, get_hotel_details, compare_hotels or plan_trips (an opaque token; identical to hotel_token). Pass it back verbatim."
+          },
+          "start_date": {
+            "type": "string",
+            "description": "First night, YYYY-MM-DD (tomorrow or later, within 320 days)."
+          },
+          "end_date": {
+            "type": "string",
+            "description": "Last night exclusive, YYYY-MM-DD (default start_date + 31 days)."
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 2,
+            "description": "Adults in one room."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency for every amount returned, e.g. USD, EUR, GBP, AED (default USD). Use the currency the user thinks in; an unknown code is an UNSUPPORTED_CURRENCY error."
+          }
+        },
+        "required": [
+          "start_date"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "find_deals",
+      "description": "Scans three upcoming date windows (about 2, 4 and 8 weeks out) for the cheapest live-priced stays of nights nights (1-7) in a destination (any language). Use it for \"when is it cheap to go to X soon\"; for a specific date range use search_flexible_dates. Each deal is a TOTAL for the stay plus nightly, with hotel_id and a direct booking_url. Currency ISO 4217. Takes 10 to 25 seconds; windows live prices could not answer in time are listed in windows_skipped. Example: {\"destination\":\"Paris\",\"nights\":3,\"currency\":\"EUR\"}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "type": "string",
+            "description": "City name in any language, e.g. Paris or Париж."
+          },
+          "nights": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7,
+            "default": 2,
+            "description": "Stay length in nights."
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 2,
+            "description": "Adults PER ROOM (1-8). Ignored when rooms is a list."
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "default": 0,
+            "description": "Children PER ROOM (0-4); give their ages in children_ages."
+          },
+          "children_ages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 17
+            },
+            "description": "Ages of the children in years (0-17), one per child."
+          },
+          "rooms": {
+            "type": [
+              "integer",
+              "array"
+            ],
+            "minimum": 1,
+            "maximum": 8,
+            "default": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "adults": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8,
+                  "description": "Adults in this room"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 17
+                  },
+                  "description": "Ages (years) of the children in this room"
+                }
+              },
+              "required": [
+                "adults"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Room count (1-8; every room gets the adults/children above) or a per-room list [{adults, children: [ages]}]. Example: [{\"adults\":2,\"children\":[6]},{\"adults\":1}]."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency for every amount returned, e.g. USD, EUR, GBP, AED (default USD). Use the currency the user thinks in; an unknown code is an UNSUPPORTED_CURRENCY error."
+          }
+        },
+        "required": [
+          "destination"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "plan_trips",
+      "description": "The OBO Budget Planner: given a TOTAL budget for the whole stay (50-100000 in the given ISO 4217 currency), travellers (1-4), a stay length (2, 3, 4, 5, 7, 10, 14, 21 or 30 nights) and roughly when, returns live-priced trip offers under that budget across matching destinations, each a TOTAL for the stay with nightly, hotel_id and booking_url. Optional vibes (beach, spa, ski, party, family, romantic, luxurious, cheap, all_inclusive, breakfast, adults_only, nightlife, golf, casino, mountains, sea_view, gym, business, birthday), preferred destinations and free text. Use it for \"where can I go for X money\". Runs several live searches: expect 20 to 30 seconds. Example: {\"budget\":800,\"currency\":\"EUR\",\"travellers\":2,\"nights\":3,\"when\":\"next_month\",\"vibes\":[\"beach\"]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "budget": {
+            "type": "number",
+            "minimum": 50,
+            "maximum": 100000,
+            "description": "TOTAL budget for the whole stay, in currency."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 code of the budget and of the prices returned (default USD)."
+          },
+          "travellers": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "default": 2,
+            "description": "Number of travellers (adults), up to 30; groups are split into up to 8 rooms."
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "default": 0,
+            "description": "Number of children travelling (give child_ages too)."
+          },
+          "child_ages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 17
+            },
+            "description": "One age per child, 0 to 17; rates depend on the age of each child."
+          },
+          "rooms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "default": 0,
+            "description": "Rooms wanted, 1 to 8; 0 lets the planner split the group (4 adults a room)."
+          },
+          "nights": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "default": 3,
+            "description": "Stay length in nights, 1 to 30."
+          },
+          "when": {
+            "type": "string",
+            "enum": [
+              "any",
+              "this_month",
+              "next_month",
+              "in_2_3_months",
+              "within_6_months",
+              "within_12_months"
+            ],
+            "default": "any"
+          },
+          "min_stars": {
+            "type": "integer",
+            "enum": [
+              0,
+              3,
+              4,
+              5
+            ],
+            "default": 0
+          },
+          "flex_nights": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also try one night fewer and one more in the best cities; an offer whose per-night price drops by a tenth or more carries cheaper_alt (nights, dates, prices, booking_url)."
+          },
+          "board": {
+            "type": "string",
+            "enum": [
+              "any",
+              "breakfast",
+              "half_board",
+              "all_inclusive"
+            ],
+            "default": "any",
+            "description": "Meal plan wanted; richer plans qualify (half_board also accepts full board and all inclusive). Relaxed when fewer than five fit."
+          },
+          "refundable_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only rates with free cancellation (a cancellation deadline still ahead). Relaxed, and reported in relaxed, when fewer than five fit."
+          },
+          "vibes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the trip should feel like."
+          },
+          "destinations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "description": "Preferred cities or countries, any language. Ignored when near_lat / near_lng are given."
+          },
+          "near_lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Search around a place the user named or stated as their starting point (a city, town or address they gave), as WGS84 latitude rounded to two decimals; with near_lng the planner searches destinations within reach of it. Do not send device location."
+          },
+          "near_lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Longitude of that place, rounded to two decimals."
+          },
+          "radius_km": {
+            "type": "integer",
+            "enum": [
+              25,
+              50,
+              150,
+              300,
+              500
+            ],
+            "default": 150,
+            "description": "Near me radius in km: 25 (in town), 50, 150, 300 or 500. Widened one step when fewer than two cities are inside."
+          },
+          "near_label": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Near me: the town name to show, when known."
+          },
+          "free_text": {
+            "type": "string",
+            "description": "Anything else the user said about the trip (max 300 characters)."
+          }
+        },
+        "required": [
+          "budget"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_trip_ideas",
+      "description": "Curated destination ideas by theme (beach, city_break, luxury, budget, culture, family) with why-go notes, OBO coverage counts and search links. No prices (call search_hotels or plan_trips for those) and no live call. Call without a theme to list the themes. Example: {\"theme\":\"beach\"}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "theme": {
+            "type": "string",
+            "enum": [
+              "beach",
+              "city_break",
+              "luxury",
+              "budget",
+              "culture",
+              "family"
+            ],
+            "description": "Theme of the trip."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_brand_hotels",
+      "description": "Use it when the person names a hotel chain (\"Four Seasons\", \"all the Hiltons in Asia\", \"Marriott in Thailand\"): OBO's coverage of the chain from its daily build, no live call. Returns the chain's hotel and country counts, the observed from-price (one stored rate with its stay month, never computed), the regions with their price band and cheapest and dearest country, the countries with counts and from-prices and their page links, up to ten of its hotels in the asked scope (stars, city, observed price with its basis, photo, hotel page link), the rate habits when counted, and url: the page to cite (the chain's worldwide page, the country page when country is given, or the chain index when the chain has no worldwide page yet). country narrows to one country (ISO code or English name), region to one of europe, middle-east, asia-pacific, americas, africa. For live prices and booking links on dates call search_hotels with the brand filter.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "type": "string",
+            "description": "The chain slug or name as /hotels/brands lists it, e.g. \"four-seasons\" or \"Hilton Garden Inn\"."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional: one country, ISO 3166 alpha-2 (e.g. TH) or its English name."
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "europe",
+              "middle-east",
+              "asia-pacific",
+              "americas",
+              "africa"
+            ],
+            "description": "Optional: one of the five world regions."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency for every amount returned, e.g. USD, EUR, GBP, AED (default USD). Use the currency the user thinks in; an unknown code is an UNSUPPORTED_CURRENCY error."
+          }
+        },
+        "required": [
+          "brand"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "compare_hotels",
+      "description": "Prices 2 to 4 shortlisted hotels (hotel_ids from search_hotels) live for the same dates and occupancy and returns a comparison table: TOTAL and nightly price of the cheapest offer, stars, guest rating, distance from an optional point, cheapest refundable total, breakfast availability, cancellation and payment summary, confirmed amenities with what is shared and what only one hotel has, plus per-hotel recommendation_reasons derived from those fields and winners per dimension (a tie names no winner). Use it when the user hesitates between a few hotels. Optional refundable_only and meal_plan apply to every hotel. Dates YYYY-MM-DD, at most 30 nights; currency ISO 4217. Takes 5 to 20 seconds. Example: {\"hotel_ids\":[\"...\",\"...\"],\"check_in\":\"2026-12-10\",\"check_out\":\"2026-12-12\",\"adults\":2,\"currency\":\"EUR\"}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hotel_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 4,
+            "description": "2 to 4 hotel_id values from search_hotels."
+          },
+          "check_in": {
+            "type": "string",
+            "description": "Check-in date, YYYY-MM-DD. Tomorrow or later, within 400 days."
+          },
+          "check_out": {
+            "type": "string",
+            "description": "Check-out date, YYYY-MM-DD. After check_in; at most 30 nights."
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 2,
+            "description": "Adults PER ROOM (1-8). Ignored when rooms is a list."
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "default": 0,
+            "description": "Children PER ROOM (0-4); give their ages in children_ages."
+          },
+          "children_ages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 17
+            },
+            "description": "Ages of the children in years (0-17), one per child."
+          },
+          "rooms": {
+            "type": [
+              "integer",
+              "array"
+            ],
+            "minimum": 1,
+            "maximum": 8,
+            "default": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "adults": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8,
+                  "description": "Adults in this room"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 17
+                  },
+                  "description": "Ages (years) of the children in this room"
+                }
+              },
+              "required": [
+                "adults"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Room count (1-8; every room gets the adults/children above) or a per-room list [{adults, children: [ages]}]. Example: [{\"adults\":2,\"children\":[6]},{\"adults\":1}]."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency for every amount returned, e.g. USD, EUR, GBP, AED (default USD). Use the currency the user thinks in; an unknown code is an UNSUPPORTED_CURRENCY error."
+          },
+          "refundable_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only free-cancellation offers."
+          },
+          "meal_plan": {
+            "type": "string",
+            "enum": [
+              "room_only",
+              "breakfast",
+              "half_board",
+              "full_board",
+              "all_inclusive"
+            ],
+            "description": "Only offers with this meal plan."
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Optional WGS84 point for distance_from_point_km."
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "point_label": {
+            "type": "string",
+            "description": "Name of that point for the reasons, e.g. \"the Eiffel Tower\"."
+          }
+        },
+        "required": [
+          "hotel_ids",
+          "check_in",
+          "check_out"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search_flexible_dates",
+      "description": "For a hotel (hotel_id) or a destination, finds the cheapest stays of nights nights (1-14) with check-in between earliest_check_in and check-out by latest_check_out (YYYY-MM-DD, window up to 93 days). Hotel mode uses the per-night price calendar (cheapest room, ONE ROOM OF ADULTS ONLY: children or several rooms return INVALID_OCCUPANCY; cached up to 3 hours) and lists every complete window ranked by TOTAL; destination mode samples up to six check-in dates (weekends and the cheapest tracked dates, or evenly spread) and prices each live with the full occupancy, applying min_stars, guest_rating_min and max_total_price before picking the cheapest acceptable hotel (3 stars or more with photos) per window with reasons. Each result: check_in, check_out, nights, price (TOTAL plus nightly), savings_vs_median, hotel, search_url, booking_url. weekends_only limits check-ins to Friday or Saturday (any stay length); max_total_price caps the TOTAL in the request currency (ISO 4217). Use it for \"sometime in March, 3 nights, when is it cheapest\". Takes 5 to 25 seconds. Example: {\"destination\":\"Rome\",\"earliest_check_in\":\"2027-03-01\",\"latest_check_out\":\"2027-03-31\",\"nights\":3,\"currency\":\"EUR\"}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hotel_id": {
+            "type": "string",
+            "description": "hotel_id from search_hotels (hotel mode)."
+          },
+          "hotel_token": {
+            "type": "string",
+            "description": "Alias of hotel_id."
+          },
+          "destination": {
+            "type": "string",
+            "description": "City name in any language (destination mode)."
+          },
+          "destination_id": {
+            "type": "string",
+            "description": "destination_id from search_destinations (destination mode)."
+          },
+          "earliest_check_in": {
+            "type": "string",
+            "description": "Earliest check-in date, YYYY-MM-DD (tomorrow or later)."
+          },
+          "latest_check_out": {
+            "type": "string",
+            "description": "Latest check-out date, YYYY-MM-DD (at most 93 days after earliest_check_in)."
+          },
+          "nights": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 14,
+            "default": 2,
+            "description": "Stay length in nights."
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 2,
+            "description": "Adults PER ROOM (1-8). Ignored when rooms is a list."
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "default": 0,
+            "description": "Children PER ROOM (0-4); give their ages in children_ages."
+          },
+          "children_ages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 17
+            },
+            "description": "Ages of the children in years (0-17), one per child."
+          },
+          "rooms": {
+            "type": [
+              "integer",
+              "array"
+            ],
+            "minimum": 1,
+            "maximum": 8,
+            "default": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "adults": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8,
+                  "description": "Adults in this room"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 17
+                  },
+                  "description": "Ages (years) of the children in this room"
+                }
+              },
+              "required": [
+                "adults"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Room count (1-8; every room gets the adults/children above) or a per-room list [{adults, children: [ages]}]. Example: [{\"adults\":2,\"children\":[6]},{\"adults\":1}]."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency for every amount returned, e.g. USD, EUR, GBP, AED (default USD). Use the currency the user thinks in; an unknown code is an UNSUPPORTED_CURRENCY error."
+          },
+          "max_total_price": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Maximum TOTAL for the stay, in currency."
+          },
+          "weekends_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only Friday or Saturday check-ins."
+          },
+          "min_stars": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Destination mode: minimum star rating of the hotel picked per window."
+          },
+          "guest_rating_min": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Destination mode: minimum guest review score (10-point scale) of the hotel picked per window."
+          }
+        },
+        "required": [
+          "earliest_check_in",
+          "latest_check_out"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "find_cheapest_weekends",
+      "description": "Ranked Friday-to-Sunday weekends (2 nights, 2 adults) for a tracked destination over the next weeks (1-26, default 12), from the destination price heatmap OBO refreshes several times a day: each weekend has the TOTAL for the two nights plus nightly, in the requested ISO 4217 currency, a saving_pct against the typical weekend and a search_url. No live call, instant; only cities on the planner list are tracked (others return an empty list with a note), and totals are indicative: confirm with search_hotels for the chosen weekend. Example: {\"destination\":\"Dubai\",\"weeks\":8,\"currency\":\"EUR\"}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "type": "string",
+            "description": "City name in any language."
+          },
+          "destination_id": {
+            "type": "string",
+            "description": "destination_id from search_destinations."
+          },
+          "weeks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 26,
+            "default": 12,
+            "description": "How many weeks ahead to look."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency for every amount returned, e.g. USD, EUR, GBP, AED (default USD). Use the currency the user thinks in; an unknown code is an UNSUPPORTED_CURRENCY error."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_booking_link",
+      "description": "Builds the canonical booking link on onebookingonline.com for an offer (offer_id from get_hotel_offers: opens the hotel page for that stay and occupancy, expires_at = the offer validity; the page opens at the room list with the chosen rate preselected and marked after live revalidation; room_name names it), a hotel (hotel_id with dates and occupancy) or a destination (search results for the dates, full occupancy carried). The link carries attribution (utm_source=chatgpt) and an optional source_context (letters, digits, \"_\", \"-\", \".\" only; max 40). revalidate is always true: the page re-prices live before anything is reserved, so quote the page's figure as binding. Use it when the user is ready to book or wants a link to share. No live call. Example: {\"offer_id\":\"<offer_id>\",\"currency\":\"EUR\",\"source_context\":\"paris_trip\"}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "offer_id": {
+            "type": "string",
+            "description": "offer_id from get_hotel_offers (preferred: links the exact room)."
+          },
+          "hotel_id": {
+            "type": "string",
+            "description": "hotel_id from search_hotels (with check_in/check_out)."
+          },
+          "hotel_token": {
+            "type": "string",
+            "description": "Alias of hotel_id."
+          },
+          "destination": {
+            "type": "string",
+            "description": "City name in any language (with check_in/check_out)."
+          },
+          "destination_id": {
+            "type": "string",
+            "description": "destination_id from search_destinations."
+          },
+          "check_in": {
+            "type": "string",
+            "description": "Check-in date, YYYY-MM-DD. Tomorrow or later, within 400 days."
+          },
+          "check_out": {
+            "type": "string",
+            "description": "Check-out date, YYYY-MM-DD. After check_in; at most 30 nights."
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 2,
+            "description": "Adults PER ROOM (1-8). Ignored when rooms is a list."
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "default": 0,
+            "description": "Children PER ROOM (0-4); give their ages in children_ages."
+          },
+          "children_ages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 17
+            },
+            "description": "Ages of the children in years (0-17), one per child."
+          },
+          "rooms": {
+            "type": [
+              "integer",
+              "array"
+            ],
+            "minimum": 1,
+            "maximum": 8,
+            "default": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "adults": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8,
+                  "description": "Adults in this room"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 17
+                  },
+                  "description": "Ages (years) of the children in this room"
+                }
+              },
+              "required": [
+                "adults"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Room count (1-8; every room gets the adults/children above) or a per-room list [{adults, children: [ages]}]. Example: [{\"adults\":2,\"children\":[6]},{\"adults\":1}]."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency for every amount returned, e.g. USD, EUR, GBP, AED (default USD). Use the currency the user thinks in; an unknown code is an UNSUPPORTED_CURRENCY error."
+          },
+          "source_context": {
+            "type": "string",
+            "description": "Short tag stored as utm_content, e.g. the conversation topic. Letters, digits, \"_\", \"-\", \".\" only, max 40."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

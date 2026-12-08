@@ -1,0 +1,56 @@
+{
+  "comparison": [
+    {
+      "hotel_id": "h_example_001",
+      "available": true,
+      "total": {
+        "amount": 300,
+        "currency": "USD"
+      },
+      "nightly": {
+        "amount": 100,
+        "currency": "USD"
+      },
+      "total_usd": 300,
+      "cheapest_refundable_total": {
+        "amount": 300,
+        "currency": "USD"
+      },
+      "cheapest_offer_id": "0123456789abcdef01234567",
+      "booking_url": "https://onebookingonline.com/hotel/lisbon/harbour-view-hotel-h1001-1.html?check_in=2027-05-12&check_out=2027-05-15&adults=2&rooms=1",
+      "freshness": {
+        "quoted_at": "2027-05-01T10:00:00Z",
+        "age_seconds": 0,
+        "source": "live"
+      }
+    },
+    {
+      "hotel_id": "h_example_002",
+      "available": true,
+      "total": {
+        "amount": 240,
+        "currency": "USD"
+      },
+      "nightly": {
+        "amount": 80,
+        "currency": "USD"
+      },
+      "total_usd": 240,
+      "cheapest_refundable_total": null,
+      "cheapest_offer_id": "89abcdef0123456789abcdef",
+      "booking_url": "https://onebookingonline.com/hotel/lisbon/example-garden-suites-h1002-1.html?check_in=2027-05-12&check_out=2027-05-15&adults=2&rooms=1",
+      "freshness": {
+        "quoted_at": "2027-05-01T10:00:00Z",
+        "age_seconds": 0,
+        "source": "live"
+      }
+    }
+  ],
+  "winners": {
+    "cheapest": "h_example_002",
+    "cheapest_refundable": "h_example_001"
+  },
+  "shared_amenities": [
+    "Free WiFi"
+  ]
+}

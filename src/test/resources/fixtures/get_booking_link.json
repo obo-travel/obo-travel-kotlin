@@ -1,0 +1,26 @@
+{
+  "url": "https://onebookingonline.com/hotel/lisbon/harbour-view-hotel-h1001-1.html?check_in=2027-05-12&check_out=2027-05-15&adults=2&rooms=1",
+  "expires_at": "2027-05-01T10:30:00Z",
+  "revalidate": true,
+  "link": {
+    "url": "https://onebookingonline.com/hotel/lisbon/harbour-view-hotel-h1001-1.html?check_in=2027-05-12&check_out=2027-05-15&adults=2&rooms=1",
+    "expires_at": "2027-05-01T10:30:00Z",
+    "revalidate": true,
+    "room_name": "Double Room",
+    "note": "Open the link to book on the website."
+  },
+  "hotel": {
+    "hotel_id": "h_example_001",
+    "name": "Harbour View Hotel"
+  },
+  "offer": {
+    "offer_id": "0123456789abcdef01234567"
+  },
+  "destination": null,
+  "stay": {
+    "check_in": "2027-05-12",
+    "check_out": "2027-05-15",
+    "adults": 2,
+    "rooms": 1
+  }
+}

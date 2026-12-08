@@ -1,0 +1,137 @@
+{
+  "hotel": {
+    "hotel_id": "h_example_001",
+    "name": "Harbour View Hotel"
+  },
+  "offers": [
+    {
+      "offer_id": "0123456789abcdef01234567",
+      "room": "Double Room",
+      "room_name": "Double Room",
+      "board": "Room only",
+      "meal_plan": "room_only",
+      "price": {
+        "total": {
+          "amount": 300,
+          "currency": "USD"
+        },
+        "nightly": {
+          "amount": 100,
+          "currency": "USD"
+        },
+        "total_usd": 300,
+        "nightly_usd": 100,
+        "taxes_included": false,
+        "fees_included": true,
+        "extra_charges": [
+          {
+            "name": "City tax",
+            "amount": {
+              "amount": 12,
+              "currency": "EUR"
+            },
+            "payable_at": "property"
+          }
+        ],
+        "inclusions_note": "City tax is paid at the property."
+      },
+      "refundable": true,
+      "free_cancellation_until": "2027-05-09",
+      "cancellation": {
+        "kind": "free_cancellation",
+        "deadline": "2027-05-09",
+        "label": "Free cancellation until 9 May 2027",
+        "penalties": [
+          {
+            "from": "2027-05-10",
+            "amount": {
+              "amount": 100,
+              "currency": "USD"
+            }
+          }
+        ],
+        "refundable": true
+      },
+      "payment": {
+        "timing": "reserve_now_pay_later",
+        "charge_at": "2027-05-07",
+        "note": "Charged before the free cancellation deadline."
+      },
+      "availability": {
+        "status": "available",
+        "rooms_left": null
+      },
+      "freshness": {
+        "quoted_at": "2027-05-01T10:00:00Z",
+        "age_seconds": 0,
+        "source": "live"
+      },
+      "booking_url": "https://onebookingonline.com/hotel/lisbon/harbour-view-hotel-h1001-1.html?check_in=2027-05-12&check_out=2027-05-15&adults=2&rooms=1"
+    },
+    {
+      "offer_id": "89abcdef0123456789abcdef",
+      "room": "Double Room",
+      "room_name": "Double Room",
+      "board": "Breakfast",
+      "meal_plan": "breakfast",
+      "price": {
+        "total": {
+          "amount": 360,
+          "currency": "USD"
+        },
+        "nightly": {
+          "amount": 120,
+          "currency": "USD"
+        },
+        "total_usd": 360,
+        "nightly_usd": 120,
+        "taxes_included": null,
+        "fees_included": null,
+        "extra_charges": [],
+        "inclusions_note": "Ask the property about local taxes."
+      },
+      "refundable": false,
+      "free_cancellation_until": null,
+      "cancellation": {
+        "kind": "non_refundable",
+        "deadline": null,
+        "label": "Non refundable",
+        "penalties": [],
+        "refundable": false
+      },
+      "payment": {
+        "timing": "pay_now",
+        "charge_at": null,
+        "note": "Paid in full when booking."
+      },
+      "availability": {
+        "status": "limited",
+        "rooms_left": 2
+      },
+      "freshness": {
+        "quoted_at": "2027-05-01T10:00:00Z",
+        "age_seconds": 0,
+        "source": "live"
+      },
+      "booking_url": "https://onebookingonline.com/hotel/lisbon/harbour-view-hotel-h1001-1.html?check_in=2027-05-12&check_out=2027-05-15&adults=2&rooms=1"
+    }
+  ],
+  "available": true,
+  "booking_url": "https://onebookingonline.com/hotel/lisbon/harbour-view-hotel-h1001-1.html?check_in=2027-05-12&check_out=2027-05-15&adults=2&rooms=1",
+  "freshness": {
+    "quoted_at": "2027-05-01T10:00:00Z",
+    "age_seconds": 0,
+    "source": "live"
+  },
+  "summary": {
+    "cheapest_total": {
+      "amount": 300,
+      "currency": "USD"
+    },
+    "cheapest_refundable_total": {
+      "amount": 300,
+      "currency": "USD"
+    }
+  },
+  "offer_expires_at": "2027-05-01T10:30:00Z"
+}

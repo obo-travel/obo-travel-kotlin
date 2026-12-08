@@ -1,0 +1,85 @@
+{
+  "offer_id": "0123456789abcdef01234567",
+  "hotel": {
+    "hotel_id": "h_example_001",
+    "name": "Harbour View Hotel"
+  },
+  "room": "Double Room",
+  "board": "Room only",
+  "meal_plan": "room_only",
+  "check_in": "2027-05-12",
+  "check_out": "2027-05-15",
+  "nights": 3,
+  "confirmed_price": {
+    "total_price": 300,
+    "per_night": 100,
+    "currency": "USD",
+    "total_price_usd": 300,
+    "per_night_usd": 100
+  },
+  "price": {
+    "total": {
+      "amount": 300,
+      "currency": "USD"
+    },
+    "nightly": {
+      "amount": 100,
+      "currency": "USD"
+    },
+    "total_usd": 300,
+    "nightly_usd": 100,
+    "taxes_included": true,
+    "fees_included": true,
+    "extra_charges": [],
+    "inclusions_note": "Taxes and fees included."
+  },
+  "price_changed_since_search": false,
+  "currency": "USD",
+  "free_cancellation": true,
+  "free_cancellation_until": "2027-05-09",
+  "cancellation_deadline": "2027-05-09",
+  "cancellation": {
+    "kind": "free_cancellation",
+    "deadline": "2027-05-09",
+    "label": "Free cancellation until 9 May 2027",
+    "penalties": [],
+    "refundable": true
+  },
+  "penalties": [
+    {
+      "from": "2027-05-10",
+      "to": "2027-05-11",
+      "kind": "percent",
+      "fee_usd": 150,
+      "fee_percent": 50,
+      "fee_nights": null,
+      "fee": 150,
+      "fee_currency": "USD",
+      "fee_money": {
+        "amount": 150,
+        "currency": "USD"
+      }
+    },
+    {
+      "from": "2027-05-12",
+      "to": null,
+      "kind": "nights",
+      "fee_usd": null,
+      "fee_percent": null,
+      "fee_nights": 3,
+      "fee": null,
+      "fee_currency": null,
+      "fee_money": null
+    }
+  ],
+  "restrictions": [
+    "Photo ID required at check in."
+  ],
+  "payment": {
+    "timing": "pay_now",
+    "charge_at": null,
+    "note": "Paid in full when booking."
+  },
+  "note": "Prices and terms confirmed just now.",
+  "booking_url": "https://onebookingonline.com/hotel/lisbon/harbour-view-hotel-h1001-1.html?check_in=2027-05-12&check_out=2027-05-15&adults=2&rooms=1"
+}

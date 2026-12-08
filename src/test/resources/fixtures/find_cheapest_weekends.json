@@ -1,0 +1,66 @@
+{
+  "destination": "Lisbon",
+  "country": "Portugal",
+  "tracked": true,
+  "weeks": 8,
+  "currency": "USD",
+  "note": "Totals come from prices the site tracks. Confirm with a live search.",
+  "weekends": [
+    {
+      "check_in": "2027-05-14",
+      "check_out": "2027-05-16",
+      "label": "Fri 14 May to Sun 16 May",
+      "price": {
+        "total": {
+          "amount": 180,
+          "currency": "USD"
+        },
+        "nightly": {
+          "amount": 90,
+          "currency": "USD"
+        },
+        "total_usd": 180,
+        "nightly_usd": 90,
+        "taxes_included": true,
+        "fees_included": true,
+        "extra_charges": [],
+        "inclusions_note": "Taxes and fees included."
+      },
+      "saving_pct": 20,
+      "search_url": "https://onebookingonline.com/search?destination=Lisbon&check_in=2027-05-14&check_out=2027-05-16&adults=2&rooms=1",
+      "total_price": 180,
+      "per_night": 90,
+      "currency": "USD",
+      "total_price_usd": 180,
+      "per_night_usd": 90
+    },
+    {
+      "check_in": "2027-05-21",
+      "check_out": "2027-05-23",
+      "label": "Fri 21 May to Sun 23 May",
+      "price": {
+        "total": {
+          "amount": 200,
+          "currency": "USD"
+        },
+        "nightly": {
+          "amount": 100,
+          "currency": "USD"
+        },
+        "total_usd": 200,
+        "nightly_usd": 100,
+        "taxes_included": true,
+        "fees_included": true,
+        "extra_charges": [],
+        "inclusions_note": "Taxes and fees included."
+      },
+      "saving_pct": 10,
+      "search_url": "https://onebookingonline.com/search?destination=Lisbon&check_in=2027-05-21&check_out=2027-05-23&adults=2&rooms=1",
+      "total_price": 200,
+      "per_night": 100,
+      "currency": "USD",
+      "total_price_usd": 200,
+      "per_night_usd": 100
+    }
+  ]
+}
