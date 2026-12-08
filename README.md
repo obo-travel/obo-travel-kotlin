@@ -1,6 +1,6 @@
 # obo-travel-kotlin
 
-A Kotlin client for the OBO Travel public MCP server, a read only hotel search service run by One Booking Online. It gives you one `suspend` function for each of the 14 public search tools, with named arguments and `@Serializable` results, for the JVM and Android.
+A Kotlin client for the OBO Travel public MCP server, a read only hotel search service run by One Booking Online. It gives you one `suspend` function for each of the 14 public search tools, with named arguments and `@Serializable` results, for the JVM, with a path meant for Android (see Android below).
 
 The library is used from this GitHub repository: publish it to your local Maven repository, or include the build.
 
@@ -71,7 +71,7 @@ val client = OboTravelClient(
 
 ## Android
 
-- The same library works on Android. `java.net.http` is not part of the Android runtime, so there the client uses `HttpURLConnection`, with the same rules: no redirects, the size cap, one request per call.
+- `java.net.http` is not part of the Android runtime, so where it is missing the client uses `HttpURLConnection`, with the same rules: no redirects, the size cap, one request per call, the timeout and cancellation. That path is tested on the JVM with `java.net.http` hidden (the `fallbackTest` task); we have not yet run it on an Android device. One limit of that path, measured on the JVM: a server that goes silent after sending its headers is ended by the read timeout, so such a call can last up to about twice the timeout.
 - Add `<uses-permission android:name="android.permission.INTERNET" />`. Call the functions from a coroutine scope such as `lifecycleScope` or `viewModelScope`; the client moves its work off the main thread itself.
 - Do not put a personal key into an app: anyone who has the app can read it.
 - Open result links in the browser or a Custom Tab exactly as received; booking happens on the website.
