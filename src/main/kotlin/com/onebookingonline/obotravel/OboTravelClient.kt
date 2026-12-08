@@ -2,6 +2,7 @@ package com.onebookingonline.obotravel
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.KSerializer
@@ -16,7 +17,6 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.net.SocketTimeoutException
-import java.net.http.HttpTimeoutException
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -435,7 +435,15 @@ class OboTravelClient internal constructor(
         val body = message.toString().encodeToByteArray()
         val answer = try {
             withContext(Dispatchers.IO) {
-                withTimeoutOrNull(config.timeout) { transport.post(config.endpoint, headers, body) }
+                withTimeoutOrNull(config.timeout) {
+                    try {
+                        transport.post(config.endpoint, headers, body)
+                    } catch (e: Exception) {
+                        // A read ended by the timeout or a cancellation is that, not a network failure.
+                        ensureActive()
+                        throw e
+                    }
+                }
             }
         } catch (e: CancellationException) {
             throw e
@@ -470,7 +478,7 @@ class OboTravelClient internal constructor(
     private fun networkException(e: Exception): TransportException {
         val chain = generateSequence<Throwable>(e) { it.cause }.take(16).toList()
         chain.firstNotNullOfOrNull { it as? AnswerTooLarge }?.let { return tooLarge(it.status) }
-        if (chain.any { it is HttpTimeoutException || it is SocketTimeoutException }) {
+        if (chain.any { it is SocketTimeoutException }) {
             return TransportException(ErrorCodes.TIMEOUT, "the request timed out", retryable = true)
         }
         return TransportException(ErrorCodes.NETWORK_ERROR, "could not reach the server", retryable = true)

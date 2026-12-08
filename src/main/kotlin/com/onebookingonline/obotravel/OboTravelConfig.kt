@@ -14,7 +14,7 @@ import kotlin.time.Duration.Companion.seconds
  *
  * @property baseUrl the MCP endpoint.
  * @property timeout the time one call may take, from sending to the last byte.
- * @property userAgent the User-Agent header; null sends none.
+ * @property userAgent the User-Agent header; null leaves the runtime's own default.
  * @property sourceContext sent by getBookingLink when the call does not say; null sends none.
  * @property maxResponseBytes the largest answer the client reads.
  */
@@ -41,6 +41,12 @@ class OboTravelConfig(
         }
         require(this.apiKey == null || scheme == "https" || isLoopback(uri.host)) {
             "an API key needs an https base URL (plain http is allowed only for localhost, 127.0.0.1 and ::1)"
+        }
+        require(this.apiKey == null || this.apiKey.all { it in ' '..'~' }) {
+            "the API key may hold only visible ASCII characters (is there a line break at its end?)"
+        }
+        require(userAgent == null || userAgent.all { it in ' '..'~' }) {
+            "the user agent may hold only visible ASCII characters"
         }
         require(timeout.isPositive() && timeout.isFinite()) { "the timeout must be positive" }
         require(maxResponseBytes > 0) { "the response size cap must be positive" }

@@ -182,7 +182,29 @@ class ErrorsTest {
     }
 
     @Test
-    fun plainBodiesAndOtherStatuses() = runTest {
+    fun plainBodiesAndOtherStatusesOnBothTransports() = runTest {
+        for (transport in TRANSPORTS.keys) plainBodiesAndOtherStatuses(transport)
+    }
+
+    @Test
+    fun aStalledBodyEndsInATimeoutOnBothTransports() = runTest {
+        val body = toolAnswer("""{"hotel":{"name":"X"}}""")
+        for (transport in TRANSPORTS.keys) {
+            CannedServer(200, body, stallAfterBytes = 10).use { server ->
+                val client = newClient(server.url, transport = transport, timeout = 700.milliseconds)
+                val start = System.nanoTime()
+                val e = expectFailure<TransportException> { catalogueCall(client) }
+                val millis = (System.nanoTime() - start) / 1_000_000
+                assertEquals(ErrorCodes.TIMEOUT, e.code, transport)
+                assertTrue(e.retryable, transport)
+                assertTrue(millis < 3000, "$transport ended after $millis ms")
+                assertEquals(1, server.count, transport)
+            }
+        }
+    }
+
+    private suspend fun plainBodiesAndOtherStatuses(transport: String) {
+        fun newClient(url: String) = newClient(url, transport = transport)
         CannedServer(503, "Service unavailable", mapOf("Retry-After" to "120")).use { server ->
             val e = expectFailure<TransportException> { catalogueCall(newClient(server.url)) }
             assertEquals(ErrorCodes.UNAVAILABLE, e.code)
@@ -251,6 +273,7 @@ class ErrorsTest {
         for (transport in TRANSPORTS.keys) {
             val e = expectFailure<TransportException> { catalogueCall(newClient(url, transport = transport)) }
             assertEquals(ErrorCodes.NETWORK_ERROR, e.code, transport)
+            assertEquals("NETWORK_ERROR: could not reach the server", e.message, transport)
             assertTrue(e.retryable)
         }
     }

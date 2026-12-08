@@ -273,6 +273,8 @@ class CannedServer(
     private val headers: Map<String, String> = emptyMap(),
     /** Declared Content-Length, when it should differ from the body; null sends the real length. */
     private val declaredLength: Long? = null,
+    /** When set, only this many bytes of the body are sent, then nothing for five seconds. */
+    private val stallAfterBytes: Int? = null,
 ) : AutoCloseable {
     @Volatile var count: Int = 0
         private set
@@ -286,7 +288,15 @@ class CannedServer(
                 headers.forEach { (k, v) -> it.responseHeaders.add(k, v) }
                 val bytes = body.encodeToByteArray()
                 it.sendResponseHeaders(status, declaredLength ?: if (bytes.isEmpty()) -1 else bytes.size.toLong())
-                runCatching { it.responseBody.write(bytes) }
+                if (stallAfterBytes != null) {
+                    runCatching {
+                        it.responseBody.write(bytes, 0, stallAfterBytes ?: 0)
+                        it.responseBody.flush()
+                        Thread.sleep(5000)
+                    }
+                } else {
+                    runCatching { it.responseBody.write(bytes) }
+                }
                 it.close()
             }
         }

@@ -1,13 +1,18 @@
 package com.onebookingonline.obotravel
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.runInterruptible
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.io.InterruptedIOException
 import java.net.HttpRetryException
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -68,7 +73,12 @@ internal class JdkHttpTransport(private val timeout: Duration, private val maxBy
             .POST(HttpRequest.BodyPublishers.ofByteArray(body))
             .apply { headers.forEach { (name, value) -> header(name, value) } }
             .build()
-        val response = client.sendAsync(request) { info -> bodySubscriber(info) }.await()
+        val response = try {
+            client.sendAsync(request) { info -> bodySubscriber(info) }.await()
+        } catch (e: java.net.http.HttpTimeoutException) {
+            // Mapped here, so no java.net.http name is used outside this class.
+            throw SocketTimeoutException("the request timed out")
+        }
         return HttpAnswer(response.statusCode(), response.body(), response.headers().map())
     }
 
@@ -130,14 +140,31 @@ private class CappedSubscriber(
 /**
  * The transport where java.net.http is missing (Android). Fixed length
  * streaming mode, so the connection cannot send the request a second time.
+ * A blocked read does not end on a thread interrupt, so when the call is
+ * cancelled or times out the connection is disconnected, which ends it.
  */
 internal class UrlConnectionTransport(private val timeout: Duration, private val maxBytes: Long) : Transport {
-    override suspend fun post(url: URI, headers: Map<String, String>, body: ByteArray): HttpAnswer =
-        runInterruptible(Dispatchers.IO) { exchange(url, headers, body) }
-
-    private fun exchange(url: URI, headers: Map<String, String>, body: ByteArray): HttpAnswer {
-        val millis = timeout.inWholeMilliseconds.coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
+    override suspend fun post(url: URI, headers: Map<String, String>, body: ByteArray): HttpAnswer {
         val connection = url.toURL().openConnection() as HttpURLConnection
+        return coroutineScope {
+            val closer = launch {
+                try {
+                    awaitCancellation()
+                } finally {
+                    connection.disconnect()
+                }
+            }
+            try {
+                runInterruptible(Dispatchers.IO) { exchange(connection, headers, body) }
+            } finally {
+                closer.cancel()
+            }
+        }
+    }
+
+    private fun exchange(connection: HttpURLConnection, headers: Map<String, String>, body: ByteArray): HttpAnswer {
+        val millis = timeout.inWholeMilliseconds.coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
+        val deadline = System.nanoTime() + timeout.inWholeNanoseconds
         try {
             connection.instanceFollowRedirects = false
             connection.useCaches = false
@@ -158,18 +185,26 @@ internal class UrlConnectionTransport(private val timeout: Duration, private val
             if (skipsBody(status)) return HttpAnswer(status, ByteArray(0), responseHeaders)
             if (connection.contentLengthLong > maxBytes) throw AnswerTooLarge(status)
             val stream = if (status >= 400) connection.errorStream else connection.inputStream
-            val data = stream?.use { readCapped(it, status) } ?: ByteArray(0)
+            val data = stream?.use { readCapped(it, status, deadline) } ?: ByteArray(0)
             return HttpAnswer(status, data, responseHeaders)
         } finally {
             connection.disconnect()
         }
     }
 
-    private fun readCapped(input: InputStream, status: Int): ByteArray {
+    /**
+     * Reads the body under the cap. A read returns at the latest after the
+     * read timeout; after each one the call's deadline and the thread's
+     * interrupt (set by runInterruptible on cancellation) are checked, so a
+     * server that sends a little at a time cannot hold the call open.
+     */
+    private fun readCapped(input: InputStream, status: Int, deadline: Long): ByteArray {
         val out = ByteArrayOutputStream()
         val chunk = ByteArray(16 * 1024)
         var total = 0L
         while (true) {
+            if (Thread.currentThread().isInterrupted) throw InterruptedIOException("the call was cancelled")
+            if (System.nanoTime() - deadline > 0) throw SocketTimeoutException("the request timed out")
             val n = input.read(chunk)
             if (n < 0) break
             total += n

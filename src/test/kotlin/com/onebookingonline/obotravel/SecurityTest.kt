@@ -43,6 +43,12 @@ class SecurityTest {
         for (url in listOf("http://example.com/mcp", "http://10.0.0.1/mcp", "http://localhost.example.com/mcp")) {
             val e = assertFailsWith<IllegalArgumentException>(url) { OboTravelConfig(baseUrl = url, apiKey = key) }
             assertNoKeyIn(e)
+            for (transport in TRANSPORTS.keys) {
+                val t = assertFailsWith<IllegalArgumentException>("$url over $transport") {
+                    newClient(url, apiKey = key, transport = transport)
+                }
+                assertNoKeyIn(t)
+            }
         }
         for (url in listOf("http://localhost:8080/mcp", "http://127.0.0.1/mcp", "http://[::1]:9000/mcp", "https://example.com/mcp")) {
             OboTravelConfig(baseUrl = url, apiKey = key)
@@ -64,7 +70,11 @@ class SecurityTest {
 
     @Test
     fun noExceptionShowsTheKey() = runTest {
-        val client = newClient(mock.url, apiKey = key)
+        for (transport in TRANSPORTS.keys) noExceptionShowsTheKey(transport)
+    }
+
+    private suspend fun noExceptionShowsTheKey(transport: String) {
+        val client = newClient(mock.url, apiKey = key, transport = transport)
         for (mode in MockMcpServer.Mode.entries.filter { it != MockMcpServer.Mode.OK }) {
             mock.reset()
             mock.mode = mode

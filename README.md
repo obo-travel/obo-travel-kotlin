@@ -54,7 +54,7 @@ val client = OboTravelClient(
         apiKey = null,                    // optional personal key, sent as X-OBO-Key
         timeout = 30.seconds,             // the default
         sourceContext = "github-kotlin",  // sent by getBookingLink; null sends none
-        // baseUrl, userAgent and maxResponseBytes (default 8 MB) too
+        // baseUrl, userAgent (null leaves the runtime's own) and maxResponseBytes (default 8 MB) too
     ),
 )
 ```
@@ -98,9 +98,13 @@ Both carry `code`, `retryable`, `retryAfter` (a `Duration` or null), `status`, `
 | `INVALID_INPUT`, `INVALID_DATES`, `INVALID_OCCUPANCY`, `DESTINATION_NOT_FOUND`, `DESTINATION_AMBIGUOUS`, `HOTEL_NOT_FOUND`, `UNSUPPORTED_CURRENCY` | `ToolException` | no |
 | `NO_AVAILABILITY`, `UPSTREAM_TIMEOUT`, `UPSTREAM_ERROR`, `RATE_LIMITED`, `OFFER_EXPIRED`, `PRICE_CHANGED`, `TOOL_BUDGET_EXCEEDED`, `INTERNAL`, `OFFER_NOT_AVAILABLE` | `ToolException` | yes |
 | A code this library does not know yet | `ToolException` | as the server says |
+| A tool error that carried no code | `ToolException`, `UNKNOWN_ERROR` | as the server says |
 | HTTP 401: the server did not accept the personal key | `TransportException`, `INVALID_API_KEY` | no |
 | A limit hit on `tools/list` or `initialize` (JSON-RPC -32000) | `TransportException`, `RATE_LIMITED` | yes |
 | HTTP 503 | `TransportException`, `UNAVAILABLE` | yes |
+| HTTP 429 without a JSON-RPC body | `TransportException`, `RATE_LIMITED` | yes |
+| Another HTTP status | `TransportException`, `HTTP_ERROR` | yes for 5xx, no otherwise |
+| JSON-RPC errors such as -32700 or -32601 | `TransportException`, `RPC_ERROR` | no (yes with HTTP 5xx) |
 | Network failure, timeout | `TransportException`, `NETWORK_ERROR`, `TIMEOUT` | yes |
 | Bad JSON, a redirect, an answer over the size cap | `TransportException`, `INVALID_RESPONSE`, `REDIRECT`, `RESPONSE_TOO_LARGE` | no |
 
@@ -124,7 +128,7 @@ The key is optional. It is taken only from `OboTravelConfig(apiKey = ...)`, kept
 gradle --no-daemon build
 ```
 
-`build` compiles the library and `samples/jvm`, and runs the tests. The tests start a mock MCP server on 127.0.0.1 that answers from invented fixtures in `src/test/resources/fixtures`; they never reach the real server. `samples/jvm/LiveSearch.kt` makes one real live price search: run it by hand only. Dependency versions are pinned and locked in `gradle.lockfile`; refresh the locks with `gradle dependencies --write-locks`.
+`build` compiles the library and `samples/jvm`, and runs the tests. The tests start a mock MCP server on 127.0.0.1 that answers from invented fixtures in `src/test/resources/fixtures`; they never reach the real server. The `fallbackTest` task, part of `build`, runs the transport rules again with the `java.net.http` module hidden, as on Android, so the `HttpURLConnection` path is tested on its own: one request, the key header, redirects, the size cap, fixed error texts, and a server that sends one byte at a time ending at the timeout and on cancellation. `samples/jvm/LiveSearch.kt` makes one real live price search: run it by hand only. Dependency versions are pinned and locked in `gradle.lockfile`; refresh the locks with `gradle dependencies --write-locks`.
 
 ## Licence
 
