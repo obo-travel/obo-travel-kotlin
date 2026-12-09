@@ -25,7 +25,7 @@ class HygieneTest {
             assertTrue(File(root, name).isFile, "missing $name")
         }
         val license = File(root, "LICENSE").readText()
-        assertTrue(license.startsWith("MIT License") && "Copyright (c) 2026 One Booking Online" in license)
+        assertTrue(license.startsWith("MIT License") && "Copyright (c) 2026 OneBookingOnline.com" in license)
     }
 
     @Test
